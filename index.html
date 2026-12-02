@@ -1,0 +1,623 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1d2b36">
+<title>مملكتي - ابني مملكتك من الصفر</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#1d2b36;font-family:"Noto Sans Arabic",Tahoma,"Segoe UI",Arial,sans-serif;color:#fff;user-select:none;-webkit-user-select:none}
+#cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block;background:#2b4a3a}
+.chip{background:rgba(22,32,42,.82);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:4px 8px;display:flex;align-items:center;gap:6px;backdrop-filter:blur(4px);min-height:34px}
+.chip svg{width:20px;height:20px;flex:none}
+.chip b{font-size:15px;line-height:1.1;display:block}
+.chip small{font-size:10.5px;opacity:.75;display:block;line-height:1.1}
+#hud{position:fixed;top:0;left:0;right:0;max-width:640px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 6px) 6px 0;display:flex;flex-direction:column;gap:5px;pointer-events:none;z-index:5}
+.row{display:flex;gap:5px;pointer-events:none}
+.row .chip{flex:1;min-width:0;justify-content:center}
+#menuBtn{pointer-events:auto;flex:none;width:40px;padding:0;justify-content:center;font-size:20px;cursor:pointer}
+#raid{flex:2.2;font-size:12px;justify-content:flex-start;text-align:right}
+#raid.warn{background:rgba(150,35,25,.9);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.7}}
+#quest{background:rgba(32,22,10,.86);border:1px solid #d9a441;border-radius:12px;padding:6px 10px;font-size:13px;line-height:1.35;pointer-events:none}
+#quest .qt{color:#ffd470;font-weight:700}
+#quest .qb{height:5px;background:rgba(255,255,255,.18);border-radius:3px;margin-top:4px;overflow:hidden}
+#quest .qb i{display:block;height:100%;background:#ffc94d;width:0}
+#bar{position:fixed;bottom:0;left:0;right:0;padding:6px 6px calc(env(safe-area-inset-bottom) + 6px);display:flex;justify-content:safe center;gap:6px;overflow-x:auto;background:linear-gradient(transparent,rgba(10,16,22,.9) 30%);z-index:6;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+#bar::-webkit-scrollbar{display:none}
+.bb{flex:none;width:88px;background:rgba(30,44,58,.95);border:2px solid rgba(255,255,255,.16);border-radius:14px;padding:5px 3px 4px;color:#fff;font:inherit;text-align:center;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+.bb canvas{width:38px;height:38px}
+.bb .nm{font-size:12px;font-weight:700;white-space:nowrap}
+.bb .cs{display:flex;gap:3px;flex-wrap:wrap;justify-content:center;font-size:10.5px;direction:ltr}
+.bb .cs span{display:flex;align-items:center;gap:1px}
+.bb .cs svg{width:11px;height:11px}
+.bb .cs .no{color:#ff8a7a;font-weight:700}
+.bb.sel{border-color:#ffd470;background:rgba(80,62,20,.95)}
+.bb.exp{background:rgba(24,60,70,.95)}
+#sheet{position:fixed;bottom:0;left:0;right:0;background:rgba(22,32,42,.97);border-top:2px solid #d9a441;border-radius:18px 18px 0 0;padding:12px 14px calc(env(safe-area-inset-bottom) + 12px);z-index:8;display:none;max-width:560px;margin:0 auto;box-shadow:0 -8px 30px rgba(0,0,0,.4)}
+#sheet h3{margin:0 0 4px;font-size:18px}
+#sheet p{margin:2px 0 8px;font-size:13.5px;opacity:.9;line-height:1.5}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{flex:1;min-width:110px;border:0;border-radius:12px;padding:10px 12px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;color:#1b1204;background:#ffc94d;display:flex;flex-direction:column;align-items:center;gap:3px}
+.btn.sec{background:#3a4c5c;color:#fff}
+.btn.red{background:#b4372b;color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+.btn .cs{display:flex;gap:6px;font-size:12px;font-weight:600;direction:ltr}
+.btn .cs span{display:flex;align-items:center;gap:2px}
+.btn .cs svg{width:13px;height:13px}
+.btn .cs .no{color:#a01c10}
+.btn.sec .cs .no,.btn.red .cs .no{color:#ffb0a5}
+#toast{position:fixed;top:146px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.85);padding:8px 14px;border-radius:12px;font-size:14px;z-index:20;max-width:90vw;text-align:center;pointer-events:none;opacity:0;transition:opacity .25s}
+#toast.on{opacity:1}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:30;padding:16px}
+#modal .box{background:#1f2d3a;border:2px solid #d9a441;border-radius:18px;padding:18px;max-width:420px;width:100%;max-height:85vh;overflow:auto}
+#modal h2{margin:0 0 8px;font-size:20px}
+#modal p{margin:4px 0 12px;line-height:1.7;font-size:14.5px}
+#hint{position:fixed;left:50%;transform:translateX(-50%);bottom:112px;background:rgba(0,0,0,.7);border-radius:20px;padding:6px 14px;font-size:13px;z-index:7;display:none;pointer-events:none;white-space:nowrap}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="hud">
+  <div class="row" id="r1"></div>
+  <div class="row" id="r2"></div>
+  <div id="quest"></div>
+</div>
+<div id="hint"></div>
+<div id="bar"></div>
+<div id="sheet"></div>
+<div id="toast"></div>
+<div id="modal"><div class="box" id="mbox"></div></div>
+<script>
+(()=>{
+'use strict';
+/* ---------- constants ---------- */
+const T=48, CH=8, NC=5, N=CH*NC;
+const SAVE_KEY='mamlakati.v1';
+const RES=['food','wood','stone','gold'];
+const RN={food:'طعام',wood:'خشب',stone:'حجر',gold:'ذهب'};
+const RC={food:'#e5483b',wood:'#a8703a',stone:'#9aa3ab',gold:'#ffc94d'};
+const BT={
+  house:{name:'بيت',cost:{wood:15},on:'grass',desc:'يسكّن 4 أشخاص. السكان يدفعون ضريبة ذهب.'},
+  farm:{name:'مزرعة',cost:{wood:25},on:'grass',desc:'تنتج طعام باستمرار.'},
+  lumber:{name:'معسكر أخشاب',cost:{wood:20},on:'grass',desc:'ينتج خشب. لازم يكون جنب شجر، وكل ما الشجر حواليه أكتر الإنتاج أكبر.'},
+  quarry:{name:'منجم حجر',cost:{wood:30},on:'rock',desc:'ينتج حجر. يتبني فوق الصخور الرمادية.'},
+  goldmine:{name:'منجم ذهب',cost:{wood:40,stone:25},on:'gold',desc:'ينتج ذهب. يتبني فوق الصخور اللي فيها نقط صفراء.'},
+  barracks:{name:'ثكنة',cost:{wood:40,stone:30},on:'grass',desc:'تدرّب جنود وتزوّد حد الجيش (8 لكل مستوى).'},
+  warehouse:{name:'مخزن',cost:{wood:30,stone:15},on:'grass',desc:'يزوّد سعة التخزين +400 لكل مستوى.'},
+  hall:{name:'القصر',cost:{wood:80,stone:60,gold:50},on:'grass',desc:'قلب المملكة. يزوّد السكان +5 وذهب لكل مستوى.',nobuild:true}
+};
+const ORDER=['house','farm','lumber','quarry','goldmine','barracks','warehouse'];
+const MAXL=5;
+const SOLDIER={food:15,gold:12};
+
+/* ---------- helpers ---------- */
+const $=id=>document.getElementById(id);
+const hash=(x,y,s=0)=>{let h=(x*374761393+y*668265263+s*2147483647)|0;h=(h^(h>>>13))*1274126177|0;h^=h>>>16;return (h>>>0)/4294967296;};
+const smooth=t=>t*t*(3-2*t);
+function vnoise(x,y,s){const xi=Math.floor(x),yi=Math.floor(y),xf=smooth(x-xi),yf=smooth(y-yi);
+  const a=hash(xi,yi,s),b=hash(xi+1,yi,s),c=hash(xi,yi+1,s),d=hash(xi+1,yi+1,s);
+  return a+(b-a)*xf+(c-a)*yf+(a-b-c+d)*xf*yf;}
+const fbm=(x,y,s)=>vnoise(x,y,s)*.6+vnoise(x*2,y*2,s+7)*.3+vnoise(x*4,y*4,s+13)*.1;
+const fmt=n=>{n=Math.floor(n);return n>=10000?(n/1000).toFixed(1)+'k':String(n);};
+const key=(x,y)=>x+','+y;
+const SVG={
+ food:'<svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="8" fill="#e5483b"/><path d="M12 7c0-3 2-5 5-5 0 3-2 5-5 5z" fill="#4caf50"/></svg>',
+ wood:'<svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="11" rx="3" fill="#a8703a"/><ellipse cx="19" cy="12.5" rx="3" ry="5.5" fill="#d9a56a"/><ellipse cx="19" cy="12.5" rx="1.2" ry="2.5" fill="#a8703a"/></svg>',
+ stone:'<svg viewBox="0 0 24 24"><path d="M3 18l4-10 6-3 7 6 1 7z" fill="#9aa3ab"/><path d="M7 8l6-3 3 5-5 3z" fill="#c8ced3"/></svg>',
+ gold:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#e0a516"/><circle cx="12" cy="12" r="7" fill="#ffd34d"/><path d="M12 7v10M9 10h5M9 14h5" stroke="#b27d08" stroke-width="1.6" fill="none"/></svg>',
+ pop:'<svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4.5" fill="#f2c9a0"/><path d="M3 22c0-6 4-9 9-9s9 3 9 9z" fill="#4f8fd6"/></svg>',
+ army:'<svg viewBox="0 0 24 24"><path d="M12 2l9 3v7c0 5-4 9-9 10-5-1-9-5-9-10V5z" fill="#b9c2ca"/><path d="M12 2l9 3v7c0 5-4 9-9 10z" fill="#8c97a1"/><path d="M12 6v12M8 10h8" stroke="#c0392b" stroke-width="2.4"/></svg>',
+ raid:'<svg viewBox="0 0 24 24"><path d="M4 21L19 6M15 3h6v6" stroke="#ff6a55" stroke-width="2.6" fill="none"/><path d="M20 21L5 6M9 3H3v6" stroke="#ddd" stroke-width="2.6" fill="none"/></svg>'
+};
+
+/* ---------- terrain ---------- */
+// 0 grass 1 forest 2 rock 3 gold-rock 4 water
+let ter=new Uint8Array(N*N);
+const SC=2; // start chunk
+function genTerrain(seed){
+  const startX=SC*CH, startY=SC*CH;
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+    const a=fbm(x/7,y/7,seed), b=fbm(x/5+30,y/5+30,seed+3), c=fbm(x/6+60,y/6+60,seed+5);
+    let t=0;
+    if(a<.33)t=4; else if(b>.62)t=1; else if(c>.66)t=hash(x,y,seed)<.25?3:2;
+    ter[y*N+x]=t;
+  }
+  // guarantee a friendly start chunk
+  for(let y=0;y<CH;y++)for(let x=0;x<CH;x++)ter[(startY+y)*N+startX+x]=0;
+  const set=(dx,dy,t)=>{ter[(startY+dy)*N+startX+dx]=t;};
+  [[0,0],[1,0],[0,1],[1,1],[2,0],[0,2],[7,0],[6,0],[7,1],[6,1],[7,2],[0,7],[1,7],[0,6],[2,7]].forEach(p=>set(p[0],p[1],1));
+  [[6,6],[7,6],[6,7],[5,7]].forEach(p=>set(p[0],p[1],2));
+  set(7,7,3);set(7,5,2);
+  // guarantee some rock/gold in the next chunks
+  [[SC+1,SC],[SC-1,SC],[SC,SC+1],[SC,SC-1]].forEach(([cx,cy],i)=>{
+    const bx=cx*CH+2+(i%2)*3, by=cy*CH+3;
+    ter[by*N+bx]=2;ter[by*N+bx+1]=3;ter[(by+1)*N+bx]=2;
+    ter[(by-2)*N+bx-1]=1;ter[(by-2)*N+bx]=1;ter[(by-1)*N+bx-1]=1;
+  });
+}
+
+/* ---------- state ---------- */
+let S=null;
+function newState(){
+  const seed=Math.floor(Math.random()*9000)+11;
+  const own=new Array(NC*NC).fill(false);own[SC*NC+SC]=true;
+  const hx=SC*CH+3,hy=SC*CH+3;
+  return {v:1,seed,res:{food:60,wood:70,stone:20,gold:30},pop:3,army:0,queue:0,qprog:0,
+    bld:{[key(hx,hy)]:{t:'hall',l:1,x:hx,y:hy}},own,wave:0,raidT:300,quest:0,
+    starve:0,grow:0,t0:Date.now(),last:Date.now(),played:0,won:false,flags:{}};
+}
+function save(){try{S.last=Date.now();localStorage.setItem(SAVE_KEY,JSON.stringify(S));return true}catch(e){return false}}
+function load(){try{const j=localStorage.getItem(SAVE_KEY);if(!j)return null;const s=JSON.parse(j);if(!s||s.v!==1)return null;return s}catch(e){return null}}
+
+/* ---------- derived values ---------- */
+const list=()=>Object.values(S.bld);
+const count=t=>list().filter(b=>b.t===t).length;
+const sumL=t=>list().filter(b=>b.t===t).reduce((a,b)=>a+b.l,0);
+const mult=l=>1+.6*(l-1);
+function forestAdj(b){let n=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const x=b.x+dx,y=b.y+dy;if(x>=0&&y>=0&&x<N&&y<N&&ter[y*N+x]===1)n++;}return n;}
+function forestAdjAt(x,y){return forestAdj({x,y});}
+const cap=()=>250+400*sumL('warehouse')+150*sumL('hall');
+const popCap=()=>5*sumL('hall')+list().filter(b=>b.t==='house').reduce((a,b)=>a+4+2*(b.l-1),0);
+const armyCap=()=>8*sumL('barracks');
+function bRate(b){
+  const m=mult(b.l);
+  switch(b.t){
+    case 'farm':return {food:.9*m};
+    case 'lumber':return {wood:(.55+.2*Math.min(5,forestAdj(b)))*m};
+    case 'quarry':return {stone:.5*m};
+    case 'goldmine':return {gold:.38*m};
+    case 'hall':return {gold:.25*b.l};
+  }
+  return {};
+}
+function rates(){
+  const r={food:0,wood:0,stone:0,gold:S.pop*.04};
+  for(const b of list()){const x=bRate(b);for(const k in x)r[k]+=x[k];}
+  r.food-=S.pop*.12+S.army*.2;
+  return r;
+}
+const owned=(x,y)=>S.own[Math.floor(y/CH)*NC+Math.floor(x/CH)];
+const owns=()=>S.own.filter(Boolean).length;
+const expCost=()=>{const n=owns();return {gold:Math.round(50*Math.pow(n,1.35)),wood:30*n,stone:20*n};};
+function upCost(b){const base=BT[b.t].cost;const f=Math.pow(1.8,b.l);const c={};for(const k in base)c[k]=Math.round(base[k]*f);if(b.t!=='hall'&&b.t!=='goldmine'&&c.wood)c.stone=Math.round((c.stone||0)+8*b.l);return c;}
+const enemyPower=w=>Math.round(2+w*2.2+w*w*.15);
+const can=c=>{for(const k in c)if(S.res[k]<c[k])return false;return true;};
+const pay=c=>{for(const k in c)S.res[k]-=c[k];};
+const refund=c=>{for(const k in c)S.res[k]=Math.min(cap(),S.res[k]+c[k]);};
+
+/* ---------- actions ---------- */
+function why(t,x,y){
+  if(x<0||y<0||x>=N||y>=N)return 'برّه الخريطة';
+  if(!owned(x,y))return 'الأرض دي لسه مش بتاعتك، وسّع المملكة الأول';
+  if(S.bld[key(x,y)])return 'فيه مبنى هنا';
+  const tt=ter[y*N+x];
+  const need=BT[t].on;
+  if(need==='grass'&&tt!==0)return 'المبنى ده يتبني على أرض فاضية بس';
+  if(need==='rock'&&tt!==2)return 'منجم الحجر يتبني على صخور رمادية';
+  if(need==='gold'&&tt!==3)return 'منجم الذهب يتبني على صخور فيها نقط صفراء';
+  if(t==='lumber'&&forestAdjAt(x,y)<1)return 'لازم يكون جنب شجر';
+  if(!can(BT[t].cost))return 'مواردك مش كفاية';
+  return null;
+}
+function build(t,x,y){
+  const e=why(t,x,y);if(e)return e;
+  pay(BT[t].cost);S.bld[key(x,y)]={t,l:1,x,y,pt:Math.random()*3};
+  return null;
+}
+function upgrade(b){
+  if(b.l>=MAXL)return 'وصل لأعلى مستوى';
+  const c=upCost(b);if(!can(c))return 'مواردك مش كفاية';
+  pay(c);b.l++;return null;
+}
+function demolish(b){
+  if(b.t==='hall')return;
+  let tot={};const base=BT[b.t].cost;
+  for(const k in base)tot[k]=Math.floor(base[k]*.5);
+  refund(tot);delete S.bld[key(b.x,b.y)];
+}
+function expand(cx,cy){
+  if(S.own[cy*NC+cx])return 'مملوكة';
+  const adj=[[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>{const x=cx+dx,y=cy+dy;return x>=0&&y>=0&&x<NC&&y<NC&&S.own[y*NC+x];});
+  if(!adj)return 'لازم تكون جنب أرضك';
+  const c=expCost();if(!can(c))return 'مواردك مش كفاية';
+  pay(c);S.own[cy*NC+cx]=true;return null;
+}
+function train(){
+  if(!count('barracks'))return 'ابني ثكنة الأول';
+  if(S.army+S.queue>=armyCap())return 'حد الجيش وصل، زوّد الثكنات أو طوّرها';
+  if(S.queue>=10)return 'طابور التدريب ممتلئ';
+  if(!can(SOLDIER))return 'مواردك مش كفاية';
+  pay(SOLDIER);S.queue++;return null;
+}
+
+/* ---------- quests ---------- */
+const maxLevel=()=>Math.max(...list().filter(b=>b.t!=='hall').map(b=>b.l),0);
+const QUESTS=[
+ {t:'ابني مزرعة عشان الطعام',g:()=>count('farm'),n:1,r:{wood:30}},
+ {t:'ابني أول بيت',g:()=>count('house'),n:1,r:{wood:30}},
+ {t:'ابني معسكر أخشاب جنب الشجر',g:()=>count('lumber'),n:1,r:{food:40}},
+ {t:'وصّل عدد السكان لـ 8',g:()=>S.pop,n:8,r:{gold:40}},
+ {t:'ابني منجم حجر فوق الصخور',g:()=>count('quarry'),n:1,r:{stone:40,wood:30}},
+ {t:'ابني ثكنة',g:()=>count('barracks'),n:1,r:{gold:50}},
+ {t:'درّب 5 جنود',g:()=>S.army,n:5,r:{food:60,gold:40}},
+ {t:'وسّع مملكتك لأرض جديدة',g:()=>owns(),n:2,r:{wood:80,stone:40}},
+ {t:'ابني منجم ذهب',g:()=>count('goldmine'),n:1,r:{gold:80}},
+ {t:'طوّر أي مبنى لمستوى 3',g:()=>maxLevel(),n:3,r:{wood:100,stone:60}},
+ {t:'اصمد قدام أول غارة',g:()=>S.wave,n:1,r:{gold:150}},
+ {t:'امتلك 5 أراضي',g:()=>owns(),n:5,r:{wood:200,stone:120,gold:100}},
+ {t:'وصّل السكان لـ 40',g:()=>S.pop,n:40,r:{food:300,gold:150}},
+ {t:'جيش من 30 جندي',g:()=>S.army,n:30,r:{gold:300,food:200}},
+ {t:'امتلك 12 أرض',g:()=>owns(),n:12,r:{wood:500,stone:300,gold:400}},
+ {t:'اسيطر على الخريطة كلها (25 أرض)',g:()=>owns(),n:25,r:{gold:1000}}
+];
+function checkQuest(){
+  let guard=0;
+  while(S.quest<QUESTS.length&&guard++<5){
+    const q=QUESTS[S.quest];
+    if(q.g()>=q.n){
+      for(const k in q.r)S.res[k]=Math.min(cap(),S.res[k]+q.r[k]);
+      toast('أنجزت المهمة: '+q.t+'، المكافأة: '+Object.entries(q.r).map(([k,v])=>v+' '+RN[k]).join('، '));
+      S.quest++;
+    } else break;
+  }
+  if(S.quest>=QUESTS.length&&!S.won){S.won=true;modal('<h2>أنت الإمبراطور!</h2><p>سيطرت على الخريطة كلها وخلصت كل المهام. تقدر تكمّل وتبني وتطوّر جيشك والغارات هتفضل أقوى.</p><div class="btns"><button class="btn" data-x="close">كمّل</button></div>');}
+}
+
+/* ---------- simulation ---------- */
+function step(dt){
+  const r=rates();
+  const c=cap();
+  for(const k of RES){S.res[k]=Math.max(0,Math.min(c,S.res[k]+r[k]*dt));}
+  // pop growth / starvation
+  const pc=popCap();
+  if(S.res.food>5&&S.pop<pc){S.grow+=dt;if(S.grow>=3){S.grow=0;S.pop++;}}
+  if(S.res.food<=0&&r.food<0){S.starve+=dt;if(S.starve>=6){S.starve=0;if(S.army>0&&Math.random()<.5){S.army--;toast('الطعام خلص! جندي هرب من الجيش');}else if(S.pop>2){S.pop--;toast('الطعام خلص! ناس بتسيب المملكة');}}}else S.starve=0;
+  if(S.pop>pc)S.pop=Math.max(2,pc);
+  // training
+  if(S.queue>0){const sp=Math.pow(Math.max(1,sumL('barracks')),.7);S.qprog+=dt*sp;if(S.qprog>=4){S.qprog=0;S.queue--;S.army++;}}
+  // raids
+  S.raidT-=dt;
+  if(S.raidT<=0){raid();}
+  S.played+=dt;
+  // floaters
+  for(const b of list()){
+    const rr=bRate(b);const k=Object.keys(rr)[0];if(!k||b.t==='hall')continue;
+    b.pt=(b.pt||0)+dt;if(b.pt>=4+((b.x*7+b.y)%3)){b.pt=0;if(zoom>.5&&inView(b.x,b.y))float(b.x,b.y,'+'+Math.max(1,Math.round(rr[k]*4)),RC[k]);}
+  }
+}
+function raid(){
+  const w=S.wave;const p=enemyPower(w);
+  const soldiers=S.army;
+  S.wave++;S.raidT=Math.max(150,260-w*8);
+  let html;
+  if(soldiers>=p){
+    const loss=Math.floor(p*.25);S.army=Math.max(0,S.army-loss);
+    const gain={gold:p*6,wood:p*4};refund(gain);
+    html=`<h2>صدّيت الغارة!</h2><p>قوة العدو كانت ${p} وجيشك كان ${soldiers}. خسرت ${loss} جندي وغنمت ${gain.gold} ذهب و${gain.wood} خشب.</p><div class="btns"><button class="btn" data-x="close">تمام</button></div>`;
+  }else{
+    const lost={};for(const k of RES){const l=Math.floor(S.res[k]*.25);lost[k]=l;S.res[k]-=l;}
+    const sl=Math.ceil(S.army*.5);S.army-=sl;
+    html=`<h2>الغارة نجحت!</h2><p>قوة العدو كانت ${p} وجيشك كان ${soldiers} بس. نهبوا ربع الموارد (${lost.gold} ذهب، ${lost.food} طعام، ${lost.wood} خشب، ${lost.stone} حجر) وخسرت ${sl} جندي. درّب جنود أكتر قبل الغارة الجاية!</p><div class="btns"><button class="btn" data-x="close">حاضر</button></div>`;
+  }
+  modal(html);
+}
+function offline(){
+  const now=Date.now();let dt=(now-S.last)/1000;
+  if(dt<30)return;
+  dt=Math.min(dt,8*3600);
+  const before={...S.res},bp=S.pop;
+  const rt=S.raidT;S.raidT=1e9;let left=dt;
+  while(left>0){const d=Math.min(left,3);step(d);left-=d;}
+  S.raidT=rt;
+  const gain=RES.map(k=>[k,Math.floor(S.res[k]-before[k])]).filter(x=>x[1]>0);
+  if(gain.length)setTimeout(()=>toast('غبت '+(dt>3600?(dt/3600).toFixed(1)+' ساعة':Math.round(dt/60)+' دقيقة')+' ومملكتك جمعت: '+gain.map(([k,v])=>v+' '+RN[k]).join('، ')),400);
+}
+
+/* ---------- canvas / camera ---------- */
+const cv=$('cv'),ctx=cv.getContext('2d');ctx.direction='ltr';
+let W=0,H=0,dpr=1,zoom=1,camX=0,camY=0;
+function resize(){dpr=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;clampCam();}
+function minZoom(){return Math.max(.3,Math.min(W,H)/(N*T)*1.0);}
+function clampCam(){
+  zoom=Math.max(minZoom(),Math.min(2.2,zoom));
+  const vw=W/zoom,vh=H/zoom,m=T*2;
+  camX=Math.max(-m,Math.min(N*T-vw+m,camX));camY=Math.max(-m,Math.min(N*T-vh+m,camY));
+  if(vw>N*T+2*m)camX=(N*T-vw)/2;if(vh>N*T+2*m)camY=(N*T-vh)/2;
+}
+function centerOn(x,y){camX=(x+.5)*T-W/zoom/2;camY=(y+.5)*T-H/zoom/2;clampCam();}
+const toWorld=(px,py)=>[px/zoom+camX,py/zoom+camY];
+function inView(x,y){const sx=(x*T-camX)*zoom,sy=(y*T-camY)*zoom;return sx>-T*zoom&&sy>-T*zoom&&sx<W&&sy<H;}
+const floats=[];
+function float(x,y,txt,col){if(floats.length>40)return;floats.push({x:(x+.5)*T,y:y*T,txt,col,t:0});}
+
+/* ---------- drawing ---------- */
+function rr(c,x,y,w,h,r,fill,stroke){c.beginPath();c.roundRect?c.roundRect(x,y,w,h,r):c.rect(x,y,w,h);if(fill){c.fillStyle=fill;c.fill();}if(stroke){c.strokeStyle=stroke;c.lineWidth=1.5;c.stroke();}}
+function drawTile(c,x,y,tm){
+  const t=ter[y*N+x],px=x*T,py=y*T;
+  if(t===4){
+    c.fillStyle=((x+y)&1)?'#3a8ccf':'#3b92d6';c.fillRect(px,py,T,T);
+    c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=1.5;c.beginPath();
+    const o=Math.sin(tm/700+x*1.3+y)*3;
+    c.moveTo(px+8+o,py+16);c.quadraticCurveTo(px+16+o,py+11,px+24+o,py+16);
+    c.moveTo(px+22-o,py+34);c.quadraticCurveTo(px+30-o,py+29,px+38-o,py+34);c.stroke();return;
+  }
+  c.fillStyle=((x+y)&1)?'#6cae4a':'#67a846';c.fillRect(px,py,T,T);
+  if(t===0){
+    if(hash(x,y,1)<.55){c.strokeStyle='#548f38';c.lineWidth=1.5;c.beginPath();const a=hash(x,y,2)*30+6,b=hash(x,y,3)*30+10;c.moveTo(px+a,py+b);c.lineTo(px+a-2,py+b-5);c.moveTo(px+a,py+b);c.lineTo(px+a+2,py+b-5);c.stroke();}
+    if(hash(x,y,4)<.07){c.fillStyle=hash(x,y,5)<.5?'#fff3a0':'#ffb6d0';c.beginPath();c.arc(px+hash(x,y,6)*36+6,py+hash(x,y,7)*36+6,2.5,0,7);c.fill();}
+  }else if(t===1){
+    const n=3;for(let i=0;i<n;i++){
+      const tx=px+8+((i*17+hash(x,y,i)*8)%32),ty=py+14+((i*13+hash(x,y,i+9)*10)%24);
+      c.fillStyle='rgba(0,0,0,.18)';c.beginPath();c.ellipse(tx,ty+8,9,3.5,0,0,7);c.fill();
+      c.fillStyle='#6b4423';c.fillRect(tx-2,ty,4,8);
+      c.fillStyle=i%2?'#2f7a38':'#38893f';c.beginPath();c.arc(tx,ty-3,10,0,7);c.fill();
+      c.fillStyle='rgba(255,255,255,.12)';c.beginPath();c.arc(tx-3,ty-6,4.5,0,7);c.fill();
+    }
+  }else{
+    c.fillStyle='rgba(0,0,0,.2)';c.beginPath();c.ellipse(px+T/2,py+T-8,19,6,0,0,7);c.fill();
+    c.fillStyle='#8a929a';c.beginPath();c.moveTo(px+5,py+T-9);c.lineTo(px+12,py+13);c.lineTo(px+24,py+7);c.lineTo(px+38,py+16);c.lineTo(px+43,py+T-9);c.closePath();c.fill();
+    c.fillStyle='#aab2b9';c.beginPath();c.moveTo(px+12,py+13);c.lineTo(px+24,py+7);c.lineTo(px+30,py+25);c.lineTo(px+17,py+27);c.closePath();c.fill();
+    c.fillStyle='#6f777e';c.beginPath();c.moveTo(px+30,py+25);c.lineTo(px+38,py+16);c.lineTo(px+43,py+T-9);c.lineTo(px+28,py+T-9);c.closePath();c.fill();
+    if(t===3){c.fillStyle='#ffd34d';[[20,30],[33,26],[26,37],[14,36]].forEach(([a,b])=>{c.beginPath();c.arc(px+a,py+b,3,0,7);c.fill();});c.fillStyle='#fff6b0';c.beginPath();c.arc(px+19,py+29,1.2,0,7);c.fill();}
+  }
+}
+function sprite(c,type,x,y,l,tm,s=T){
+  const sh=()=>{c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.ellipse(x+s*.5,y+s*.88,s*.4,s*.1,0,0,7);c.fill();};
+  switch(type){
+  case 'house':sh();
+    rr(c,x+s*.14,y+s*.44,s*.72,s*.43,3,'#ecd9ab');
+    c.fillStyle='#c0462e';c.beginPath();c.moveTo(x+s*.06,y+s*.5);c.lineTo(x+s*.5,y+s*.1);c.lineTo(x+s*.94,y+s*.5);c.closePath();c.fill();
+    c.fillStyle='#9b3622';c.beginPath();c.moveTo(x+s*.5,y+s*.1);c.lineTo(x+s*.94,y+s*.5);c.lineTo(x+s*.5,y+s*.5);c.closePath();c.fill();
+    rr(c,x+s*.42,y+s*.62,s*.16,s*.25,2,'#6b4423');rr(c,x+s*.2,y+s*.55,s*.14,s*.13,2,'#7ec4e8');rr(c,x+s*.66,y+s*.55,s*.14,s*.13,2,'#7ec4e8');break;
+  case 'farm':sh();
+    rr(c,x+s*.06,y+s*.22,s*.88,s*.64,5,'#b98c4a');
+    for(let i=0;i<4;i++){rr(c,x+s*.12,y+s*(.28+i*.14),s*.76,s*.08,3,'#7fbf4a');}
+    c.strokeStyle='#e8c34a';c.lineWidth=2;for(let i=0;i<5;i++){const a=x+s*(.2+i*.15);c.beginPath();c.moveTo(a,y+s*.55);c.lineTo(a,y+s*.4);c.stroke();c.fillStyle='#f2d25a';c.beginPath();c.ellipse(a,y+s*.38,2,4,0,0,7);c.fill();}
+    break;
+  case 'lumber':sh();
+    rr(c,x+s*.1,y+s*.42,s*.55,s*.45,3,'#9b6a3b');
+    c.fillStyle='#6b4423';c.beginPath();c.moveTo(x+s*.04,y+s*.48);c.lineTo(x+s*.375,y+s*.14);c.lineTo(x+s*.71,y+s*.48);c.closePath();c.fill();
+    rr(c,x+s*.27,y+s*.62,s*.16,s*.25,2,'#4a2f17');
+    for(let i=0;i<3;i++){c.fillStyle=i%2?'#b4803f':'#a8703a';c.beginPath();c.ellipse(x+s*.82,y+s*(.52+i*.12),s*.1,s*.05,0,0,7);c.fill();}
+    c.fillStyle='#d9a56a';c.beginPath();c.arc(x+s*.9,y+s*.76,s*.045,0,7);c.fill();break;
+  case 'quarry':case 'goldmine':sh();
+    c.fillStyle='#7d858c';c.beginPath();c.moveTo(x+s*.05,y+s*.86);c.lineTo(x+s*.2,y+s*.3);c.lineTo(x+s*.5,y+s*.12);c.lineTo(x+s*.8,y+s*.3);c.lineTo(x+s*.95,y+s*.86);c.closePath();c.fill();
+    c.fillStyle='#9aa3ab';c.beginPath();c.moveTo(x+s*.2,y+s*.3);c.lineTo(x+s*.5,y+s*.12);c.lineTo(x+s*.55,y+s*.45);c.lineTo(x+s*.3,y+s*.5);c.closePath();c.fill();
+    c.fillStyle='#14110e';c.beginPath();c.moveTo(x+s*.3,y+s*.86);c.lineTo(x+s*.3,y+s*.52);c.quadraticCurveTo(x+s*.5,y+s*.32,x+s*.7,y+s*.52);c.lineTo(x+s*.7,y+s*.86);c.closePath();c.fill();
+    c.strokeStyle='#8a5a2b';c.lineWidth=3;c.beginPath();c.moveTo(x+s*.3,y+s*.86);c.lineTo(x+s*.3,y+s*.52);c.moveTo(x+s*.7,y+s*.86);c.lineTo(x+s*.7,y+s*.52);c.moveTo(x+s*.27,y+s*.52);c.lineTo(x+s*.73,y+s*.52);c.stroke();
+    if(type==='goldmine'){c.fillStyle='#ffd34d';[[.18,.78],[.82,.8],[.62,.4],[.36,.35]].forEach(([a,b])=>{c.beginPath();c.arc(x+s*a,y+s*b,s*.05,0,7);c.fill();});}
+    else{c.fillStyle='#c8ced3';[[.15,.8],[.84,.82]].forEach(([a,b])=>{c.beginPath();c.arc(x+s*a,y+s*b,s*.05,0,7);c.fill();});}
+    break;
+  case 'barracks':sh();
+    rr(c,x+s*.1,y+s*.34,s*.8,s*.53,3,'#a7adb3');
+    c.fillStyle='#8d949b';for(let i=0;i<4;i++)c.fillRect(x+s*(.1+i*.215),y+s*.26,s*.12,s*.1);
+    rr(c,x+s*.38,y+s*.55,s*.24,s*.32,s*.12,'#4a2f17');
+    c.strokeStyle='#5a4630';c.lineWidth=2;c.beginPath();c.moveTo(x+s*.86,y+s*.3);c.lineTo(x+s*.86,y+s*.04);c.stroke();
+    const w=Math.sin(tm/250)*2;c.fillStyle='#d23a2b';c.beginPath();c.moveTo(x+s*.86,y+s*.04);c.lineTo(x+s*.62,y+s*.1+w);c.lineTo(x+s*.86,y+s*.17);c.closePath();c.fill();
+    c.strokeStyle='#e8eef3';c.lineWidth=2.4;c.beginPath();c.moveTo(x+s*.2,y+s*.52);c.lineTo(x+s*.3,y+s*.78);c.moveTo(x+s*.3,y+s*.52);c.lineTo(x+s*.2,y+s*.78);c.stroke();break;
+  case 'warehouse':sh();
+    rr(c,x+s*.07,y+s*.32,s*.86,s*.55,3,'#b78a52');
+    c.fillStyle='#8a5f33';c.beginPath();c.moveTo(x+s*.03,y+s*.38);c.lineTo(x+s*.5,y+s*.1);c.lineTo(x+s*.97,y+s*.38);c.closePath();c.fill();
+    rr(c,x+s*.3,y+s*.5,s*.4,s*.37,2,'#6b4423');
+    c.strokeStyle='#d8b27a';c.lineWidth=2;c.beginPath();c.moveTo(x+s*.3,y+s*.5);c.lineTo(x+s*.7,y+s*.87);c.moveTo(x+s*.7,y+s*.5);c.lineTo(x+s*.3,y+s*.87);c.stroke();break;
+  case 'hall':sh();
+    rr(c,x+s*.08,y+s*.42,s*.84,s*.45,3,'#d6d0c0');
+    rr(c,x+s*.36,y+s*.14,s*.28,s*.73,3,'#e6e0d0');
+    c.fillStyle='#b8312a';c.beginPath();c.moveTo(x+s*.3,y+s*.18);c.lineTo(x+s*.5,y-s*.02);c.lineTo(x+s*.7,y+s*.18);c.closePath();c.fill();
+    rr(c,x+s*.02,y+s*.3,s*.2,s*.57,2,'#cfc9b8');rr(c,x+s*.78,y+s*.3,s*.2,s*.57,2,'#cfc9b8');
+    c.fillStyle='#b8312a';c.beginPath();c.moveTo(x+s*.0,y+s*.32);c.lineTo(x+s*.12,y+s*.16);c.lineTo(x+s*.24,y+s*.32);c.closePath();c.fill();c.beginPath();c.moveTo(x+s*.76,y+s*.32);c.lineTo(x+s*.88,y+s*.16);c.lineTo(x+s*1,y+s*.32);c.closePath();c.fill();
+    rr(c,x+s*.42,y+s*.6,s*.16,s*.27,s*.08,'#6b4423');
+    c.fillStyle='#ffc94d';c.fillRect(x+s*.46,y+s*.28,s*.08,s*.1);
+    c.strokeStyle='#5a4630';c.lineWidth=2;c.beginPath();c.moveTo(x+s*.5,y-s*.02);c.lineTo(x+s*.5,y-s*.18);c.stroke();
+    const w2=Math.sin(tm/250)*2;c.fillStyle='#ffc94d';c.beginPath();c.moveTo(x+s*.5,y-s*.18);c.lineTo(x+s*.74,y-s*.12+w2);c.lineTo(x+s*.5,y-s*.05);c.closePath();c.fill();break;
+  }
+}
+function badge(c,x,y,l){
+  if(l<2)return;c.fillStyle='rgba(15,20,26,.9)';c.beginPath();c.arc(x+T-9,y+T-9,9,0,7);c.fill();
+  c.strokeStyle='#ffc94d';c.lineWidth=1.5;c.stroke();c.fillStyle='#ffd470';c.font='bold 12px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(l,x+T-9,y+T-8.5);
+}
+let selTile=null,buildMode=null,hover=null;
+function draw(tm){
+  ctx.direction='ltr';ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.fillStyle='#24402f';ctx.fillRect(0,0,W,H);
+  ctx.setTransform(zoom*dpr,0,0,zoom*dpr,-camX*zoom*dpr,-camY*zoom*dpr);
+  const x0=Math.max(0,Math.floor(camX/T)),y0=Math.max(0,Math.floor(camY/T));
+  const x1=Math.min(N-1,Math.floor((camX+W/zoom)/T)),y1=Math.min(N-1,Math.floor((camY+H/zoom)/T));
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)drawTile(ctx,x,y,tm);
+  // fog for locked chunks
+  for(let cy=0;cy<NC;cy++)for(let cx=0;cx<NC;cx++){
+    const o=S.own[cy*NC+cx];const px=cx*CH*T,py=cy*CH*T,sz=CH*T;
+    if(px>camX+W/zoom||py>camY+H/zoom||px+sz<camX||py+sz<camY)continue;
+    if(!o){
+      ctx.fillStyle='rgba(12,22,32,.58)';ctx.fillRect(px,py,sz,sz);
+      ctx.strokeStyle='rgba(255,255,255,.4)';ctx.setLineDash([10,8]);ctx.lineWidth=2.5;ctx.strokeRect(px+2,py+2,sz-4,sz-4);ctx.setLineDash([]);
+      const adj=[[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>{const x=cx+dx,y=cy+dy;return x>=0&&y>=0&&x<NC&&y<NC&&S.own[y*NC+x];});
+      ctx.textAlign='center';ctx.textBaseline='middle';
+      if(adj){
+        const c=expCost();const ok=can(c);
+        rr(ctx,px+sz/2-72,py+sz/2-30,144,60,14,ok?'rgba(30,110,70,.92)':'rgba(30,40,52,.92)','#ffd470');
+        ctx.fillStyle='#fff';ctx.font='bold 18px "Noto Sans Arabic",Tahoma,sans-serif';ctx.fillText('وسّع المملكة',px+sz/2,py+sz/2-10);
+        ctx.font='13px sans-serif';ctx.fillStyle=ok?'#d6ffe4':'#ffc0b8';ctx.fillText(c.gold+'g  '+c.wood+'w  '+c.stone+'s',px+sz/2,py+sz/2+13);
+      }else{ctx.fillStyle='rgba(255,255,255,.55)';ctx.font='bold 40px sans-serif';ctx.fillText('?',px+sz/2,py+sz/2);}
+    }else{
+      ctx.strokeStyle='rgba(255,220,120,.55)';ctx.lineWidth=2;ctx.strokeRect(px+1,py+1,sz-2,sz-2);
+    }
+  }
+  for(const b of list()){
+    if(b.x<x0||b.x>x1||b.y<y0||b.y>y1)continue;
+    sprite(ctx,b.t,b.x*T,b.y*T,b.l,tm);badge(ctx,b.x*T,b.y*T,b.l);
+  }
+  if(selTile){const b=S.bld[key(selTile[0],selTile[1])];if(b){ctx.strokeStyle='#ffd470';ctx.lineWidth=3;ctx.setLineDash([6,4]);ctx.strokeRect(b.x*T+1,b.y*T+1,T-2,T-2);ctx.setLineDash([]);}}
+  if(buildMode&&hover){
+    const [hx,hy]=hover;const ok=!why(buildMode,hx,hy);
+    ctx.fillStyle=ok?'rgba(80,255,120,.35)':'rgba(255,70,60,.38)';ctx.fillRect(hx*T,hy*T,T,T);
+    ctx.globalAlpha=.8;sprite(ctx,buildMode,hx*T,hy*T,1,tm);ctx.globalAlpha=1;
+  }
+  for(let i=floats.length-1;i>=0;i--){const f=floats[i];f.t+=.016;if(f.t>1.4){floats.splice(i,1);continue;}
+    ctx.globalAlpha=1-f.t/1.4;ctx.fillStyle='rgba(0,0,0,.6)';ctx.font='bold 15px sans-serif';ctx.textAlign='center';ctx.fillText(f.txt,f.x+1,f.y-f.t*28+1);ctx.fillStyle=f.col;ctx.fillText(f.txt,f.x,f.y-f.t*28);ctx.globalAlpha=1;}
+}
+
+/* ---------- UI ---------- */
+function costHTML(c){return '<div class="cs">'+Object.entries(c).map(([k,v])=>`<span class="${S.res[k]<v?'no':''}">${SVG[k]}${v}</span>`).join('')+'</div>';}
+function buildBar(){
+  const bar=$('bar');bar.innerHTML='';
+  ORDER.forEach(t=>{
+    const d=BT[t];const b=document.createElement('button');b.className='bb'+(buildMode===t?' sel':'');b.dataset.t=t;
+    const cn=document.createElement('canvas');cn.width=cn.height=76;b.appendChild(cn);
+    const c2=cn.getContext('2d');c2.scale(76/T,76/T);sprite(c2,t,0,0,1,0);
+    b.insertAdjacentHTML('beforeend',`<span class="nm">${d.name}</span>`+costHTML(d.cost));
+    b.onclick=()=>{buildMode=buildMode===t?null:t;selTile=null;closeSheet();buildBar();hint();};
+    bar.appendChild(b);
+  });
+  const e=document.createElement('button');e.className='bb exp';e.innerHTML=`<svg viewBox="0 0 24 24" style="width:38px;height:38px"><rect x="2" y="4" width="20" height="16" rx="3" fill="#2f8f6a"/><path d="M12 7v10M7 12h10" stroke="#fff" stroke-width="2.6"/></svg><span class="nm">وسّع</span>`+costHTML(expCost());
+  e.onclick=()=>{buildMode=null;selTile=null;closeSheet();buildBar();hint();
+    // jump to nearest expandable chunk
+    let best=null;for(let cy=0;cy<NC;cy++)for(let cx=0;cx<NC;cx++){if(S.own[cy*NC+cx])continue;const adj=[[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>{const x=cx+dx,y=cy+dy;return x>=0&&y>=0&&x<NC&&y<NC&&S.own[y*NC+x];});if(adj){const d=Math.abs(cx-SC)+Math.abs(cy-SC);if(!best||d<best.d)best={cx,cy,d};}}
+    if(best){zoom=Math.min(zoom,.55);centerOn(best.cx*CH+CH/2,best.cy*CH+CH/2);toast('اضغط على أرض من الأراضي المضلّلة المجاورة لتوسّع');}};
+  bar.appendChild(e);
+}
+function hint(){const h=$('hint');if(buildMode){h.style.display='block';h.textContent='اضغط على الأرض عشان تبني '+BT[buildMode].name+' (اضغط الزر تاني للإلغاء)';}else h.style.display='none';}
+function closeSheet(){$('sheet').style.display='none';selTile=null;}
+function openSheet(b){
+  selTile=[b.x,b.y];buildMode=null;buildBar();hint();
+  const d=BT[b.t];const sh=$('sheet');
+  const r=bRate(b);const rt=Object.entries(r).map(([k,v])=>'+'+v.toFixed(2)+'/ث '+RN[k]).join('، ');
+  let h=`<h3>${d.name} <small style="opacity:.7">مستوى ${b.l}/${MAXL}</small></h3><p>${d.desc}${rt?'<br><b>الإنتاج:</b> '+rt:''}${b.t==='lumber'?`<br>أشجار حواليه: ${forestAdj(b)}`:''}</p>`;
+  if(b.t==='barracks'){
+    h+=`<p>الجيش: <b>${S.army}</b> / ${armyCap()} ${S.queue?` | قيد التدريب: ${S.queue}`:''}</p>`;
+  }
+  h+='<div class="btns">';
+  if(b.t==='barracks')h+=`<button class="btn" data-x="train">درّب جندي${costHTML(SOLDIER)}</button>`;
+  if(b.l<MAXL)h+=`<button class="btn sec" data-x="up">طوّر${costHTML(upCost(b))}</button>`;
+  if(b.t!=='hall')h+=`<button class="btn red" data-x="del">هدم (استرجاع نص التكلفة)</button>`;
+  h+=`<button class="btn sec" data-x="shut" style="flex:0 0 auto;min-width:70px">إغلاق</button></div>`;
+  sh.innerHTML=h;sh.style.display='block';
+  sh.dataset.k=key(b.x,b.y);
+}
+$('sheet').addEventListener('click',e=>{
+  const x=e.target.closest('[data-x]');if(!x)return;
+  const b=S.bld[$('sheet').dataset.k];
+  if(x.dataset.x==='shut'){closeSheet();return;}
+  if(!b)return;
+  if(x.dataset.x==='train'){const er=train();if(er)toast(er);}
+  if(x.dataset.x==='up'){const er=upgrade(b);if(er)toast(er);else toast('تم التطوير إلى مستوى '+b.l);}
+  if(x.dataset.x==='del'){demolish(b);closeSheet();toast('تم الهدم');return;}
+  openSheet(b);
+});
+let toastTm=0;
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toastTm);toastTm=setTimeout(()=>e.classList.remove('on'),3200);}
+function modal(html){const m=$('modal');$('mbox').innerHTML=html;m.style.display='flex';}
+$('modal').addEventListener('click',e=>{
+  const x=e.target.closest('[data-x]');
+  if(x){
+    if(x.dataset.x==='close')$('modal').style.display='none';
+    if(x.dataset.x==='save'){toast(save()?'تم الحفظ':'الحفظ مش شغّال في المتصفح ده');$('modal').style.display='none';}
+    if(x.dataset.x==='reset'){modal('<h2>متأكد؟</h2><p>هتمسح المملكة كلها وتبدأ من الصفر.</p><div class="btns"><button class="btn red" data-x="reset2">أيوه امسح</button><button class="btn sec" data-x="close">لأ</button></div>');}
+    if(x.dataset.x==='reset2'){localStorage.removeItem(SAVE_KEY);S=newState();genTerrain(S.seed);floats.length=0;centerOn(S.bld[Object.keys(S.bld)[0]].x,S.bld[Object.keys(S.bld)[0]].y);buildMode=null;closeSheet();buildBar();$('modal').style.display='none';save();}
+    return;
+  }
+  if(e.target===$('modal'))$('modal').style.display='none';
+});
+function menu(){
+  const mins=Math.floor(S.played/60);
+  modal(`<h2>مملكتي</h2><p>الحفظ تلقائي كل 5 ثواني على جهازك. وقت اللعب: ${mins} دقيقة. غارات صديتها: ${Math.max(0,S.wave)}.</p>
+  <p style="opacity:.85;font-size:13px">إزاي تلعب: اختار مبنى من الشريط تحت واضغط على الأرض. اسحب الشاشة للتحريك وقرّب بإصبعين أو بعجلة الماوس. اضغط على أي مبنى للتطوير. الأراضي المضلّلة تتشترى بالموارد. الغارات بتيجي كل شوية، فجهّز جيشك.</p>
+  <div class="btns"><button class="btn" data-x="save">احفظ دلوقتي</button><button class="btn sec" data-x="close">كمّل لعب</button><button class="btn red" data-x="reset">ابدأ من جديد</button></div>`);
+}
+function hudInit(){
+  $('r1').innerHTML='<div class="chip" id="menuBtn">☰</div>'+RES.map(k=>`<div class="chip" title="${RN[k]}">${SVG[k]}<div><b id="v_${k}">0</b><small id="s_${k}"></small></div></div>`).join('');
+  $('r2').innerHTML=`<div class="chip">${SVG.pop}<div><b id="v_pop">0</b><small>السكان</small></div></div><div class="chip">${SVG.army}<div><b id="v_army">0</b><small>الجيش</small></div></div><div class="chip" id="raid">${SVG.raid}<div><b id="v_raid"></b><small id="s_raid"></small></div></div>`;
+  $('menuBtn').onclick=menu;
+}
+function hudUpdate(){
+  const r=rates();
+  RES.forEach(k=>{$('v_'+k).textContent=fmt(S.res[k]);const s=$('s_'+k);const v=r[k];s.textContent=(v>=0?'+':'')+v.toFixed(1)+'/ث';s.style.color=v<0?'#ff9a8a':'';});
+  $('v_pop').textContent=Math.floor(S.pop)+'/'+popCap();
+  $('v_army').textContent=S.army+(S.queue?'+'+S.queue:'');
+  const t=Math.max(0,Math.ceil(S.raidT));$('v_raid').textContent=Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
+  const p=enemyPower(S.wave);$('s_raid').textContent='غارة قادمة | العدو '+p;
+  $('raid').classList.toggle('warn',t<45);
+  const q=$('quest');
+  if(S.quest<QUESTS.length){const Q=QUESTS[S.quest];const g=Math.min(Q.n,Math.floor(Q.g()));q.innerHTML=`<div class="qt">المهمة ${S.quest+1}/${QUESTS.length}: ${Q.t} (${g}/${Q.n})</div><div class="qb"><i style="width:${g/Q.n*100}%"></i></div>`;}
+  else q.innerHTML='<div class="qt">خلصت كل المهام، كمّل ووسّع إمبراطوريتك</div>';
+  // refresh costs coloring in bar occasionally
+}
+
+/* ---------- input ---------- */
+const ptrs=new Map();let drag=null,pinch=null;
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(ptrs.size===1)drag={sx:e.clientX,sy:e.clientY,cx:camX,cy:camY,moved:0,pid:e.pointerId};
+  if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),z:zoom};drag=null;}
+});
+cv.addEventListener('pointermove',e=>{
+  if(!ptrs.has(e.pointerId)){if(e.pointerType==='mouse'){const [wx,wy]=toWorld(e.clientX,e.clientY);hover=[Math.floor(wx/T),Math.floor(wy/T)];}return;}
+  ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pinch&&ptrs.size>=2){const [a,b]=[...ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;const [wx,wy]=toWorld(mx,my);zoom=pinch.z*d/pinch.d;clampCam();camX=wx-mx/zoom;camY=wy-my/zoom;clampCam();return;}
+  if(drag&&e.pointerId===drag.pid){const dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;drag.moved=Math.max(drag.moved,Math.hypot(dx,dy));if(drag.moved>8){camX=drag.cx-dx/zoom;camY=drag.cy-dy/zoom;clampCam();}}
+  if(e.pointerType==='mouse'){const [wx,wy]=toWorld(e.clientX,e.clientY);hover=[Math.floor(wx/T),Math.floor(wy/T)];}
+});
+function up(e){
+  const had=ptrs.has(e.pointerId);ptrs.delete(e.pointerId);
+  if(pinch&&ptrs.size<2){pinch=null;drag=null;return;}
+  if(drag&&e.pointerId===drag.pid&&had){const wasTap=drag.moved<=8;drag=null;if(wasTap&&e.type==='pointerup')tap(e.clientX,e.clientY);}
+}
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('wheel',e=>{e.preventDefault();const [wx,wy]=toWorld(e.clientX,e.clientY);zoom*=e.deltaY<0?1.12:1/1.12;clampCam();camX=wx-e.clientX/zoom;camY=wy-e.clientY/zoom;clampCam();},{passive:false});
+function tap(px,py){
+  const [wx,wy]=toWorld(px,py);const x=Math.floor(wx/T),y=Math.floor(wy/T);
+  if(x<0||y<0||x>=N||y>=N)return;
+  hover=[x,y];
+  if(buildMode&&S.bld[key(x,y)]){buildMode=null;buildBar();hint();}
+  if(buildMode){
+    const er=build(buildMode,x,y);
+    if(er){toast(er);if(er==='مواردك مش كفاية'){buildMode=null;buildBar();hint();}}
+    else{buildBar();}
+    return;
+  }
+  const b=S.bld[key(x,y)];
+  if(b){openSheet(b);return;}
+  closeSheet();
+  const cx=Math.floor(x/CH),cy=Math.floor(y/CH);
+  if(!S.own[cy*NC+cx]){
+    const c=expCost();
+    const er=expand(cx,cy);
+    if(er)toast(er==='لازم تكون جنب أرضك'?er:er+' ('+c.gold+' ذهب، '+c.wood+' خشب، '+c.stone+' حجر)');
+    else{toast('مبروك! وسّعت المملكة');buildBar();}
+  }
+}
+addEventListener('resize',resize);
+addEventListener('keydown',e=>{if(e.key==='Escape'){buildMode=null;closeSheet();buildBar();hint();$('modal').style.display='none';}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)save();});
+addEventListener('pagehide',save);
+
+/* ---------- main loop ---------- */
+let lastT=performance.now(),acc=0,barT=0,saveT=0,hudT=0;
+function frame(now){
+  let dt=(now-lastT)/1000;lastT=now;if(dt>1)dt=1;acc+=dt;
+  while(acc>=.1){step(.1);acc-=.1;}
+  hudT+=dt;if(hudT>.25){hudT=0;hudUpdate();checkQuest();}
+  barT+=dt;if(barT>1.5){barT=0;if(!$('sheet').style.display||$('sheet').style.display==='none')buildBar();}
+  saveT+=dt;if(saveT>5){saveT=0;save();}
+  draw(now);requestAnimationFrame(frame);
+}
+
+/* ---------- boot ---------- */
+S=load()||newState();
+genTerrain(S.seed);
+resize();hudInit();
+const hall=list().find(b=>b.t==='hall');
+zoom=Math.min(1.25,W/(9*T));zoom=Math.max(zoom,.6);centerOn(hall.x,hall.y);
+offline();
+buildBar();hudUpdate();checkQuest();
+if(!localStorage.getItem(SAVE_KEY+'.seen')){
+  try{localStorage.setItem(SAVE_KEY+'.seen','1')}catch(e){}
+  modal('<h2>أهلاً في مملكتي</h2><p>عندك قصر وأرض فاضية. ابني بيوت ومزارع، اقطع الخشب، استخرج الحجر والذهب، درّب جيش، وفضل توسّع لحد ما تسيطر على الخريطة كلها. اتبع المهام اللي فوق عشان تبدأ.</p><div class="btns"><button class="btn" data-x="close">يلا نبدأ</button></div>');
+}
+window.game={get S(){return S},build,upgrade,demolish,expand,train,step,raid,rates,cap,popCap,armyCap,why,ter:()=>ter,N,CH,T,SC,key,tap,centerOn,get cam(){return {camX,camY,zoom}},setZoom:z=>{zoom=z;clampCam()},checkQuest,save,hudUpdate,setBuildMode:m=>{buildMode=m;buildBar();hint();}};
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
